@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://dxvvlck8lej3f"]
+[gd_scene load_steps=15 format=3 uid="uid://dxvvlck8lej3f"]
 
 [ext_resource type="Environment" uid="uid://jvmpkdwaeaq" path="res://scenes/main-environment.tres" id="1_q8fpv"]
 [ext_resource type="PackedScene" uid="uid://dl2ed4gkybggf" path="res://objects/player.tscn" id="2_elriq"]
@@ -10,6 +10,13 @@
 [ext_resource type="PackedScene" uid="uid://bvx5cvigosg0s" path="res://objects/platform_large_grass.tscn" id="7_wggef"]
 [ext_resource type="PackedScene" uid="uid://d2g78tpqbyf5g" path="res://objects/enemy.tscn" id="8_7ty2f"]
 [ext_resource type="PackedScene" uid="uid://oqfhfp1a80qd" path="res://objects/cloud.tscn" id="10_5ksau"]
+[ext_resource type="Shader" path="res://shaders/scope_overlay.gdshader" id="11_scope"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_scope"]
+shader = ExtResource("11_scope")
+shader_parameter/scope_radius = 0.42
+shader_parameter/edge_softness = 0.03
+shader_parameter/opacity = 0.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_fpmwk"]
 font = ExtResource("3_w27de")
@@ -22,8 +29,9 @@ outline_color = Color(0, 0, 0, 0.470588)
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("1_q8fpv")
 
-[node name="Player" parent="." node_paths=PackedStringArray("crosshair") instance=ExtResource("2_elriq")]
+[node name="Player" parent="." node_paths=PackedStringArray("crosshair", "scope_overlay") instance=ExtResource("2_elriq")]
 crosshair = NodePath("../HUD/Crosshair")
+scope_overlay = NodePath("../HUD/ScopeOverlay")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.422618, -0.694272, 0.582563, 0, 0.642788, 0.766044, -0.906308, 0.323744, -0.271654, 0, 0, 0)
@@ -58,6 +66,14 @@ size_flags_vertical = 8
 text = "100%"
 label_settings = SubResource("LabelSettings_fpmwk")
 vertical_alignment = 2
+
+[node name="ScopeOverlay" type="ColorRect" parent="HUD"]
+material = SubResource("ShaderMaterial_scope")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Enemies" type="Node" parent="."]
 

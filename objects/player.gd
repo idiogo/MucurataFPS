@@ -55,6 +55,7 @@ signal health_updated
 @onready var blaster_cooldown = $Cooldown
 
 @export var crosshair:TextureRect
+@export var scope_overlay:ColorRect
 
 # Functions
 
@@ -109,6 +110,14 @@ func _process(delta):
 
 	var target_fov = zoom_fov if is_aiming else default_fov
 	camera.fov = lerp(camera.fov, target_fov, delta * 10)
+
+	# Scope overlay
+	var target_opacity = 1.0 if is_aiming else 0.0
+	var current_opacity = scope_overlay.material.get_shader_parameter("opacity")
+	scope_overlay.material.set_shader_parameter("opacity", lerp(current_opacity, target_opacity, delta * 12))
+
+	# Hide crosshair when using scope
+	crosshair.modulate.a = 1.0 - scope_overlay.material.get_shader_parameter("opacity")
 
 	# Breathing sway (only when aiming)
 
