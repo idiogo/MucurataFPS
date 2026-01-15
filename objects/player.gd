@@ -18,6 +18,15 @@ var default_fov := 80.0
 var zoom_fov := 40.0
 var is_aiming := false
 
+# Breathing sway
+var breath_time := 0.0
+var breath_intensity := 0.003
+var breath_speed := 1.2
+
+# Aimed shot precision
+var aim_max_distance := 100.0
+var aim_spread := 0.05
+
 var mouse_captured := true
 
 var movement_velocity: Vector3
@@ -100,6 +109,18 @@ func _process(delta):
 
 	var target_fov = zoom_fov if is_aiming else default_fov
 	camera.fov = lerp(camera.fov, target_fov, delta * 10)
+
+	# Breathing sway (only when aiming)
+
+	if is_aiming:
+		breath_time += delta * breath_speed
+		var sway_x = sin(breath_time) * breath_intensity
+		var sway_y = sin(breath_time * 0.7) * breath_intensity * 0.5
+		camera.rotation.x += sway_x
+		camera.rotation.z = sway_y
+	else:
+		breath_time = 0.0
+		camera.rotation.z = lerp(camera.rotation.z, 0.0, delta * 10)
 
 	# Falling/respawning
 
@@ -207,12 +228,17 @@ func action_shoot():
 		blaster_cooldown.start(weapon.cooldown)
 		
 		# Shoot the weapon, amount based on shot count
-		
+		# When aiming: precision shot with longer range and minimal spread
+
+		var current_spread = aim_spread if is_aiming else weapon.spread
+		var current_distance = aim_max_distance if is_aiming else weapon.max_distance
+
 		for n in weapon.shot_count:
-		
-			raycast.target_position.x = randf_range(-weapon.spread, weapon.spread)
-			raycast.target_position.y = randf_range(-weapon.spread, weapon.spread)
-			
+
+			raycast.target_position.x = randf_range(-current_spread, current_spread)
+			raycast.target_position.y = randf_range(-current_spread, current_spread)
+			raycast.target_position.z = -current_distance
+
 			raycast.force_raycast_update()
 			
 			if !raycast.is_colliding(): continue # Don't create impact when raycast didn't hit
