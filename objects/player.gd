@@ -20,8 +20,8 @@ var is_aiming := false
 
 # Breathing sway
 var breath_time := 0.0
-var breath_intensity := 0.003
-var breath_speed := 1.2
+var breath_intensity := 0.0008
+var breath_speed := 0.8
 
 # Aimed shot precision
 var aim_max_distance := 100.0
