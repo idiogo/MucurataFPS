@@ -1,0 +1,53 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Texture2D" uid="uid://dh0t42ubhuv0" path="res://sprites/hit.png" id="1_mdfft"]
+[ext_resource type="Script" path="res://objects/blood.gd" id="2_blood"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8c04i"]
+atlas = ExtResource("1_mdfft")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_34j4g"]
+atlas = ExtResource("1_mdfft")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tk4oq"]
+atlas = ExtResource("1_mdfft")
+region = Rect2(0, 128, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q5m5l"]
+atlas = ExtResource("1_mdfft")
+region = Rect2(128, 128, 128, 128)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_blood"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8c04i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_34j4g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tk4oq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q5m5l")
+}],
+"loop": false,
+"name": &"splash",
+"speed": 20.0
+}]
+
+[node name="Blood" type="AnimatedSprite3D"]
+modulate = Color(0.8, 0.1, 0.1, 1)
+cast_shadow = 0
+pixel_size = 0.004
+billboard = 1
+double_sided = false
+no_depth_test = true
+sprite_frames = SubResource("SpriteFrames_blood")
+animation = &"splash"
+script = ExtResource("2_blood")
+
+[connection signal="animation_finished" from="." to="." method="_on_animation_finished"]

@@ -29,11 +29,29 @@ func _process(delta):
 
 func damage(amount):
 	Audio.play("sounds/enemy_hurt.ogg")
+	spawn_blood()
 
 	health -= amount
 
 	if health <= 0 and !destroyed:
 		destroy()
+
+# Spawn blood splash effect
+
+func spawn_blood():
+	var blood = preload("res://objects/blood.tscn")
+	var blood_instance = blood.instantiate()
+
+	blood_instance.play("splash")
+	blood_instance.rotation_degrees.z = randf_range(-180, 180)
+	blood_instance.scale = Vector3.ONE * randf_range(0.8, 1.5)
+
+	get_tree().root.add_child(blood_instance)
+	blood_instance.global_position = global_position + Vector3(
+		randf_range(-0.3, 0.3),
+		randf_range(-0.2, 0.3),
+		randf_range(-0.3, 0.3)
+	)
 
 # Destroy the enemy when out of health
 
