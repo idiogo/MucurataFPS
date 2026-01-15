@@ -14,6 +14,10 @@ var weapon_index := 0
 var mouse_sensitivity = 700
 var gamepad_sensitivity := 0.075
 
+var default_fov := 80.0
+var zoom_fov := 40.0
+var is_aiming := false
+
 var mouse_captured := true
 
 var movement_velocity: Vector3
@@ -91,9 +95,14 @@ func _process(delta):
 		camera.position.y = -0.1
 	
 	previously_floored = is_on_floor()
-	
+
+	# Zoom (aiming)
+
+	var target_fov = zoom_fov if is_aiming else default_fov
+	camera.fov = lerp(camera.fov, target_fov, delta * 10)
+
 	# Falling/respawning
-	
+
 	if position.y < -10:
 		get_tree().reload_current_scene()
 
@@ -139,8 +148,12 @@ func handle_controls(delta):
 			action_jump()
 		
 	# Weapon switching
-	
+
 	action_weapon_toggle()
+
+	# Aiming (zoom)
+
+	is_aiming = Input.is_action_pressed("aim")
 
 # Camera rotation
 
