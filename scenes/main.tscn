@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://dxvvlck8lej3f"]
+[gd_scene load_steps=17 format=3 uid="uid://dxvvlck8lej3f"]
 
 [ext_resource type="Environment" uid="uid://jvmpkdwaeaq" path="res://scenes/main-environment.tres" id="1_q8fpv"]
 [ext_resource type="PackedScene" uid="uid://dl2ed4gkybggf" path="res://objects/player.tscn" id="2_elriq"]
@@ -24,14 +24,21 @@ font_size = 36
 outline_size = 12
 outline_color = Color(0, 0, 0, 0.470588)
 
+[sub_resource type="LabelSettings" id="LabelSettings_weapon"]
+font = ExtResource("3_w27de")
+font_size = 20
+outline_size = 8
+outline_color = Color(0, 0, 0, 0.6)
+
 [node name="Main" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("1_q8fpv")
 
-[node name="Player" parent="." node_paths=PackedStringArray("crosshair", "scope_overlay") instance=ExtResource("2_elriq")]
+[node name="Player" parent="." node_paths=PackedStringArray("crosshair", "scope_overlay", "weapon_selector") instance=ExtResource("2_elriq")]
 crosshair = NodePath("../HUD/Crosshair")
 scope_overlay = NodePath("../HUD/ScopeOverlay")
+weapon_selector = NodePath("../HUD/WeaponSelector")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.422618, -0.694272, 0.582563, 0, 0.642788, 0.766044, -0.906308, 0.323744, -0.271654, 0, 0, 0)
@@ -74,6 +81,72 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="WeaponSelector" type="Control" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 150.0
+offset_top = -100.0
+offset_right = 350.0
+offset_bottom = -20.0
+grow_vertical = 0
+
+[node name="Slot1" type="Panel" parent="HUD/WeaponSelector"]
+offset_right = 80.0
+offset_bottom = 80.0
+
+[node name="Label" type="Label" parent="HUD/WeaponSelector/Slot1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = -5.0
+offset_bottom = -5.0
+text = "1
+GUN"
+label_settings = SubResource("LabelSettings_weapon")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Slot2" type="Panel" parent="HUD/WeaponSelector"]
+modulate = Color(0.6, 0.6, 0.6, 1)
+offset_left = 90.0
+offset_right = 170.0
+offset_bottom = 80.0
+
+[node name="Label" type="Label" parent="HUD/WeaponSelector/Slot2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = -5.0
+offset_bottom = -5.0
+text = "2
+GREN"
+label_settings = SubResource("LabelSettings_weapon")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GrenadeCount" type="Label" parent="HUD/WeaponSelector/Slot2"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -25.0
+offset_right = 20.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "x3"
+label_settings = SubResource("LabelSettings_weapon")
+horizontal_alignment = 1
 
 [node name="Enemies" type="Node" parent="."]
 
@@ -170,3 +243,4 @@ transform = Transform3D(1.73205, 0, 1, 0, 2, 0, -1, 0, 1.73205, -30.1261, 2.4268
 transform = Transform3D(1.12202, 1.39419, -2.40776, 1.53922, 1.85165, 1.78946, 2.31773, -1.90463, -0.0227883, -0.881504, 13.0297, -30.1859)
 
 [connection signal="health_updated" from="Player" to="HUD" method="_on_health_updated"]
+[connection signal="weapon_slot_changed" from="Player" to="HUD" method="_on_weapon_slot_changed"]

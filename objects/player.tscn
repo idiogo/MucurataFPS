@@ -76,3 +76,8 @@ autoplay = true
 
 [node name="Cooldown" type="Timer" parent="."]
 one_shot = true
+
+[node name="GrenadeCooldown" type="Timer" parent="."]
+one_shot = true
+
+[connection signal="timeout" from="GrenadeCooldown" to="." method="_on_grenade_cooldown_timeout"]

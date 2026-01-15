@@ -11,6 +11,13 @@ extends CharacterBody3D
 var weapon: Weapon
 var weapon_index := 0
 
+# Weapon slots: 1 = primary gun, 2 = grenade
+var current_slot := 1
+var grenade_count := 3
+var grenade_throw_force := 15.0
+var grenade_cooldown_time := 0.5
+var can_throw_grenade := true
+
 var mouse_sensitivity = 700
 var gamepad_sensitivity := 0.075
 
@@ -46,6 +53,7 @@ var container_offset = Vector3(1.2, -1.1, -2.75)
 var tween:Tween
 
 signal health_updated
+signal weapon_slot_changed(slot: int, grenade_count: int)
 
 @onready var camera = $Head/Camera
 @onready var raycast = $Head/Camera/RayCast
@@ -53,18 +61,23 @@ signal health_updated
 @onready var container = $Head/Camera/SubViewportContainer/SubViewport/CameraItem/Container
 @onready var sound_footsteps = $SoundFootsteps
 @onready var blaster_cooldown = $Cooldown
+@onready var grenade_cooldown = $GrenadeCooldown
 
 @export var crosshair:TextureRect
 @export var scope_overlay:ColorRect
+@export var weapon_selector:Control
 
 # Functions
 
 func _ready():
-	
+
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	
+
 	weapon = weapons[weapon_index] # Weapon must never be nil
 	initiate_change_weapon(weapon_index)
+
+	# Initialize weapon slot
+	weapon_slot_changed.emit(current_slot, grenade_count)
 
 func _process(delta):
 	
@@ -166,25 +179,38 @@ func handle_controls(delta):
 	if rotation_input:
 		handle_rotation(rotation_input.x, rotation_input.y, true, delta)
 
-	# Shooting (only when mouse is captured)
+	# Shooting or throwing grenade (only when mouse is captured)
 
 	if mouse_captured:
-		action_shoot()
-	
+		if current_slot == 1:
+			action_shoot()
+		elif current_slot == 2:
+			action_throw_grenade()
+
 	# Jumping
-	
+
 	if Input.is_action_just_pressed("jump"):
-		
+
 		if jumps_remaining:
 			action_jump()
-		
-	# Weapon switching
 
+	# Weapon slot switching (1 = gun, 2 = grenade)
+
+	if Input.is_action_just_pressed("weapon_slot_1") and current_slot != 1:
+		current_slot = 1
+		weapon_slot_changed.emit(current_slot, grenade_count)
+		Audio.play("sounds/weapon_change.ogg")
+
+	if Input.is_action_just_pressed("weapon_slot_2") and current_slot != 2:
+		current_slot = 2
+		weapon_slot_changed.emit(current_slot, grenade_count)
+		Audio.play("sounds/weapon_change.ogg")
+
+	# Weapon toggle (E key) - only toggles between guns
 	action_weapon_toggle()
 
-	# Aiming (zoom)
-
-	is_aiming = Input.is_action_pressed("aim")
+	# Aiming (zoom) - only for guns
+	is_aiming = Input.is_action_pressed("aim") and current_slot == 1
 
 # Camera rotation
 
@@ -275,6 +301,42 @@ func action_shoot():
 		container.position.z += 0.25 # Knockback of weapon visual
 		camera.rotation.x += 0.025 # Knockback of camera
 		movement_velocity += Vector3(0, 0, weapon.knockback) # Knockback
+
+# Throw grenade
+
+func action_throw_grenade():
+
+	if Input.is_action_just_pressed("shoot"):
+
+		if grenade_count <= 0:
+			return
+
+		if !can_throw_grenade:
+			return
+
+		can_throw_grenade = false
+		grenade_cooldown.start(grenade_cooldown_time)
+
+		grenade_count -= 1
+		weapon_slot_changed.emit(current_slot, grenade_count)
+
+		# Spawn grenade
+		var grenade = preload("res://objects/grenade.tscn")
+		var grenade_instance = grenade.instantiate()
+
+		get_tree().root.add_child(grenade_instance)
+
+		# Position grenade in front of camera
+		grenade_instance.global_position = camera.global_position + (-camera.global_transform.basis.z * 1.0)
+
+		# Apply throw force in camera direction with slight upward arc
+		var throw_direction = -camera.global_transform.basis.z + Vector3(0, 0.3, 0)
+		grenade_instance.linear_velocity = throw_direction.normalized() * grenade_throw_force
+
+		Audio.play("sounds/weapon_change.ogg")
+
+func _on_grenade_cooldown_timeout():
+	can_throw_grenade = true
 
 # Toggle between available weapons (listed in 'weapons')
 

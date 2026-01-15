@@ -14,6 +14,7 @@ var destroyed := false
 # When ready, save the initial position
 
 func _ready():
+	add_to_group("enemies")
 	target_position = position
 
 

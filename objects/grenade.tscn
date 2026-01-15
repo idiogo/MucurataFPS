@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://objects/grenade.gd" id="1_grenade"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_grenade"]
+radius = 0.1
+height = 0.3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grenade"]
+albedo_color = Color(0.2, 0.25, 0.2, 1)
+metallic = 0.3
+roughness = 0.7
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_grenade"]
+radius = 0.1
+height = 0.3
+
+[node name="Grenade" type="RigidBody3D"]
+mass = 0.5
+script = ExtResource("1_grenade")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("CapsuleMesh_grenade")
+surface_material_override/0 = SubResource("StandardMaterial3D_grenade")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("CapsuleShape3D_grenade")
+
+[node name="FuseTimer" type="Timer" parent="."]
+one_shot = true
+
+[connection signal="timeout" from="FuseTimer" to="." method="_on_fuse_timer_timeout"]
