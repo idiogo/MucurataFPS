@@ -144,31 +144,32 @@ func _input(event):
 		handle_rotation(event.relative.x, event.relative.y, false)
 
 func handle_controls(delta):
-	
+
 	# Mouse capture
-	
-	if Input.is_action_just_pressed("mouse_capture"):
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		mouse_captured = true
-	
+
 	if Input.is_action_just_pressed("mouse_capture_exit"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		mouse_captured = false
-		
 		input_mouse = Vector2.ZERO
-	
+
+	if Input.is_action_just_pressed("mouse_capture") and !mouse_captured:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		mouse_captured = true
+		return # Don't shoot on the click that captures mouse
+
 	# Movement
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	movement_velocity = Vector3(input.x, 0, input.y).normalized() * movement_speed
-	
+
 	# Handle Controller Rotation
 	var rotation_input := Input.get_vector("camera_right", "camera_left", "camera_down", "camera_up")
 	if rotation_input:
 		handle_rotation(rotation_input.x, rotation_input.y, true, delta)
-	
-	# Shooting
-	
-	action_shoot()
+
+	# Shooting (only when mouse is captured)
+
+	if mouse_captured:
+		action_shoot()
 	
 	# Jumping
 	
